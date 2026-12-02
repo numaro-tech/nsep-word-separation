@@ -41,10 +41,10 @@ for Nondeterministic Word Separation}
 For distinct binary words $w, x \in \{0,1\}^n$, let $\nsep(w,x)$ denote the minimum number of states in a nondeterministic finite automaton (NFA) accepting $w$ and rejecting $x$.
 We establish two main results addressing open problems of Demaine, Eisenstat, Shallit, and Wilson~\cite{DESW2011}, Shallit~\cite{Shallit2014}, and Nicol~\cite{Nicol2026}.
 First, we prove the worst-case upper bound $\nsep(w,x) \le (2.79 + o(1))\, n^{1/3}(\ln n)^{2/3}$ for all distinct $w, x \in \{0,1\}^n$, strictly improving upon the best previously known upper bounds inherited from deterministic separation—namely $O(n^{1/3}(\log n)^7)$ due to Chase~\cite{Chase2021} and $O(n^{1/3}(\log n)^{7/3})$ due to Xu~\cite{Xu2026}—by an elementary construction combining a two-loop Chinese Remainder Theorem NFA with a maximal periodic-run decomposition, avoiding both complex analysis and sparse-polynomial divisibility estimates.
-The same mechanism yields $\nsep(w,x) \le \ell + O(\min\{\sqrt{k}\log n, \sqrt{n}\})$ whenever a factor $u$ of length $\ell$ occurs in $w$ at a position where it does not occur in $x$ and occurs $k$ times in $x$, giving a quadratic speedup over deterministic separation for sparse words and an immediate $2\lceil\sqrt{n}\rceil + 1$ general bound.
-Second, we resolve Nicol's open problem on the directional asymmetry function $A(q) = \max\{\nsep(x,w) : |w|=|x|,\; \nsep(w,x) \le q\}$, improving the lower bound from $(q-1)^2 + 1$ to $A(q) = 2^{\Theta(q)}$ (explicitly $A(q) \ge 2^{\lfloor q/8 \rfloor - 1} + 1$ for all $q \ge 16$), via an NFA pair-replacement construction, minimal-ideal group structure in the Boolean matrix monoid $B_N$, and a new pair-domination theorem for idempotent rowspaces in $B_N$.
+The same mechanism yields $\nsep(w,x) \le \ell + 1 + O(\min\{\sqrt{k}\log n, \sqrt{n}\})$ whenever a factor $u$ of length $\ell$ occurs in $w$ at a position where it does not occur in $x$ and occurs $k$ times in $x$, giving a quadratic improvement in $k$ over the known deterministic bound when the rejected word $x$ has $k$ ones and $w$ has a~$1$ where $x$ has a~$0$, and an immediate $2\lceil\sqrt{n}\rceil + 1$ general bound.
+Second, we resolve Nicol's open problem on the directional asymmetry function $A(q) = \max\{\nsep(x,w) : |w|=|x|,\; \nsep(w,x) \le q\}$, improving the asymptotic lower bound from quadratic, $(q-1)^2 + 1$, to exponential, so that $A(q) = 2^{\Theta(q)}$ (explicitly $A(q) \ge 2^{\lfloor q/8 \rfloor - 1} + 1$ for all $q \ge 16$), via an NFA pair-replacement construction, minimal-ideal group structure in the Boolean matrix monoid $B_N$, and a new pair-domination theorem for idempotent rowspaces in $B_N$.
 We also note a probabilistic sharpening of Nicol's universal replacement lemma from length $N^{O(N)}$ to $O(N \log^3 N)$.
-All core automaton, periodicity, semigroup-kernel, and Boolean-matrix theorems are formally machine-checked in pure Lean~4 (2{,}758 lines, zero external dependencies, zero \texttt{sorry}).
+The main supporting lemmas, including the two-loop automaton, the separation of periodic runs, and the Pair-Domination Lemma, are machine-checked in pure Lean~4 (2{,}758 lines, zero external dependencies, zero \texttt{sorry}); the final assembly of the two main theorems is proved in prose.
 \end{abstract}
 
 \section{Introduction}
@@ -82,8 +82,8 @@ The proof exploits a genuinely nondeterministic primitive unavailable to DFAs: f
 Combining this with a dichotomy between non-periodic factors and maximal periodic runs yields a completely elementary proof that improves the logarithmic exponent over Xu~\cite{Xu2026} by $(\log n)^{5/3}$ and over Chase~\cite{Chase2021} by $(\log n)^{19/3}$, without even requiring the Fine--Wilf periodicity theorem.
 
 \item \textbf{Rare-factor, sparse-word, and $2\sqrt{n}$ bounds (Theorem~\ref{thm:sparse} and Corollary~\ref{cor:sqrt}).}
-If $u \in \{0,1\}^\ell$ occurs in $w$ at a position $a \notin \pos_u(x)$ and $|\pos_u(x)| = k$, then $\nsep(w,x) \le \ell + O(\min\{\sqrt{k}\log n, \sqrt{n}\})$.
-In particular, when $x$ has Hamming weight $k$ and $w$ has a~$1$ where $x$ has a~$0$, we obtain $\nsep(w,x) = O(\min\{\sqrt{k}\log n, \sqrt{n}\})$, quadratically improving the $O(k \log n)$ deterministic bound~\cite{DESW2011,Nicol2026}.
+If $u \in \{0,1\}^\ell$ occurs in $w$ at a position $a \notin \pos_u(x)$ and $|\pos_u(x)| = k$, then $\nsep(w,x) \le \ell + 1 + O(\min\{\sqrt{k}\log n, \sqrt{n}\})$.
+In particular, when $x$ has Hamming weight $k \ge 1$ and $w$ has a~$1$ where $x$ has a~$0$, we obtain $\nsep(w,x) = O(\min\{\sqrt{k}\log n, \sqrt{n}\})$, improving the dependence on $k$ quadratically over the $O(k \log n)$ deterministic bound for words at Hamming distance $O(k)$~\cite{DESW2011,Nicol2026}.
 Setting $\ell = 1$ and taking consecutive coprime moduli $m = \lceil\sqrt{n}\rceil$ and $m+1$ immediately gives $\nsep(w,x) \le 2\lceil\sqrt{n}\rceil + 1$ for all distinct $w, x \in \{0,1\}^n$.
 
 \item \textbf{Exponential directional asymmetry (Theorem~\ref{thm:Aq}).}
@@ -92,7 +92,8 @@ We settle the asymptotic order of Nicol's asymmetry function:
 2^{\lfloor q/8 \rfloor - 1} + 1 \;\le\; A(q) \;\le\; 2^q \qquad (q \ge 16),
 \]
 so $A(q) = 2^{\Theta(q)}$.
-Because any NFA accepting $x$ and rejecting $w$ can be determinized and complemented only at exponential cost, this shows that the subset-construction upper bound $2^q$ is tight up to a constant factor in the exponent.
+Thus the upper bound $2^q$, obtained by determinizing and complementing, is tight up to a constant factor in the exponent.
+The improvement is asymptotic: our lower bound exceeds Nicol's $(q-1)^2+1$ exactly when $q \ge 120$.
 The proof introduces a pair-replacement diagonalization over all $N$-state NFAs, reduces the transition monoid of valid replacement blocks to a finite group $G_M \subseteq B_N$ in the minimal two-sided ideal, and establishes a new \emph{Pair-Domination Lemma} in $B_N$ (Lemma~\ref{lem:pair-dom}): any matrix $B \in e B_N e$ whose every pair of $1$-entries is simultaneously covered by some $g \in G_M$ satisfies $B^{N^2 \lcm(1,\dots,N)} \le e$.
 
 \item \textbf{Sharpening Nicol's replacement word (Proposition~\ref{prop:nicol-z}).}
@@ -100,7 +101,7 @@ In Nicol's reversal construction~\cite{Nicol2026}, we prove via a probabilistic 
 \end{itemize}
 
 \paragraph{Formal verification.}
-To eliminate the possibility of subtle edge-case errors in case analyses or Boolean matrix arguments, we formalized all core structural theorems in pure Lean~4 (Lean~4.8.0, zero external dependencies, zero \texttt{sorry}, 2{,}758 lines); Section~\ref{sec:lean} documents the exact scope of the machine-checked proofs versus the analytic prime-counting estimates proved in prose.
+To reduce the risk of subtle edge-case errors, we formalized the main supporting lemmas in pure Lean~4 (Lean~4.8.0, zero external dependencies, zero \texttt{sorry}, 2{,}758 lines); Section~\ref{sec:lean} documents exactly which statements are machine-checked and which are proved in prose.
 
 \section{Preliminaries}
 \label{sec:prelim}
@@ -175,11 +176,11 @@ Lemma~\ref{lem:crt-nfa} gives an NFA with $m + 0 + (m+1) = 2\lceil\sqrt{n}\rceil
 
 \begin{theorem}[Rare-Factor and Sparse-Word Separation]
 \label{thm:sparse}
-Let $x, y \in \{0,1\}^n$ ($n \ge 2$) be distinct. Suppose there exists a factor $u \in \{0,1\}^\ell$ ($\ell \ge 1$) and an index $a \in \pos_u(x) \setminus \pos_u(y)$ such that $k := |\pos_u(y)|$. Then
+Let $x, y \in \{0,1\}^n$ ($n \ge 2$) be distinct. Let $u \in \{0,1\}^\ell$ ($\ell \ge 1$), suppose there is an index $a \in \pos_u(x) \setminus \pos_u(y)$, and put $k := |\pos_u(y)|$. Then
 \[
-\nsep(x, y) \;\le\; \ell + O\bigl(\min\bigl\{\sqrt{k}\ln n,\; \sqrt{n}\bigr\}\bigr).
+\nsep(x, y) \;\le\; \ell + 1 + O\bigl(\min\bigl\{\sqrt{k}\ln n,\; \sqrt{n}\bigr\}\bigr).
 \]
-In particular, if $y$ has Hamming weight $k$ and $x_a = 1$, $y_a = 0$ for some $a$, then $\nsep(x,y) = O(\min\{\sqrt{k}\ln n, \sqrt{n}\})$.
+In particular, if $y$ has Hamming weight $k \ge 1$ and $x_a = 1$, $y_a = 0$ for some $a$, then $\nsep(x,y) = O(\min\{\sqrt{k}\ln n, \sqrt{n}\})$.
 \end{theorem}
 
 \begin{proof}
@@ -274,7 +275,7 @@ By the Prime Number Theorem, $\ln S_1 = (\frac{1}{3} + o(1))\ln n$ and $\pi(n^{1
 \]
 For every $b \in B$, we have $0 < |a - b| < n$.
 Because $(n^{1/3})^3 = n > |a - b|$, at most \emph{two} primes in $\mathcal{P}_1$ can divide $|a - b|$, so each $b \in B$ eliminates at most $\binom{2}{2} = 1$ unordered pair $\{p_1, p_2\} \subset \mathcal{P}_1$.
-Since $\frac{9}{2} S_1^2 / (\ln n)^2 > (1 + \delta) n / (\gamma c_L n^{1/3}(\ln n)^{2/3}) = (1 + \delta) n / d$ for large $n$, we have $\binom{|\mathcal{P}_1|}{2} > |B|$.
+Because $\varepsilon > 0$, the quantity $\frac{9}{2} S_1^2 / (\ln n)^2$ exceeds $n / (\gamma c_L n^{1/3}(\ln n)^{2/3}) = (1 + o(1))\, n / d$ by a constant factor greater than~$1$, so $\binom{|\mathcal{P}_1|}{2} > |B|$ for large $n$.
 Thus there exist distinct primes $p_1, p_2 \in \mathcal{P}_1$ with $p_1 p_2 \nmid (a - b)$ for all $b \in B$.
 By Lemma~\ref{lem:crt-nfa}, there is an NFA accepting $x$ and rejecting $y$ with at most
 \[
@@ -307,7 +308,8 @@ Because $y_k \neq x_k = u_{(k - L_0) \bmod p}$ and $k \ge L_0$, we have $L_0 < k
 Pick a prime $p_1 = O(\ln n)$ not dividing $L_y - L_0$.
 Build a $(p_1 + p)$-state NFA with a prefix cycle $a_0, \dots, a_{p_1 - 1}$ (initial state $a_0$, looping on $\{0,1\}$), a bridge $a_{(L_0 - 1) \bmod p_1} \xrightarrow{1 - u_{p-1}} d_0$, and the $p$-cycle $d_0, \dots, d_{p-1}$ matching $u$ with unique accepting state $d_{(n - L_0) \bmod p}$.
 For any $z \in \{0,1\}^n$, entering $d_0$ at index $L'$ and ending at $d_{(n - L_0) \bmod p}$ forces $(n - L') \equiv (n - L_0) \pmod{p}$ (i.e., $L' \equiv L_0 \pmod{p}$), hence $z_i = u_{(i - L_0) \bmod p}$ for all $L' \le i \le n - 1$, while taking the mismatch bridge at $L' - 1$ forces $z_{L' - 1} \neq u_{p - 1} = u_{(L' - 1 - L_0) \bmod p}$.
-On $y$, this uniquely forces $L' = L_y$ (impossible if $L_y = n$, and failing $L_y - 1 \equiv L_0 - 1 \pmod{p_1}$ if $L_y < n$).
+On $y$, these conditions force $L' = L_y$ (possibly $L_y = n$, when the bridge is taken on the last letter).
+But the bridge can be taken at index $L_y - 1$ only if $L_y \equiv L_0 \pmod{p_1}$, which the choice of $p_1$ excludes.
 Thus the NFA accepts $x$ and rejects $y$ with $p_1 + p < d + O(\ln n)$ states.
 
 \emph{Subcase 2d ($L_0 > 0$ and $R_0 < n - 1$).}
@@ -326,7 +328,7 @@ Count ordered pairs $(p_1, p_2) \in \mathcal{P}_2^2$ eliminated by some $(L', R'
 \item Every other run $(L', R') \in \mathcal{I}$ has both $0 < |L' - L_0| < n$ and $0 < |R' - R_0| < n$, so at most $2$ primes in $\mathcal{P}_2$ divide $|L' - L_0|$ and at most $2$ divide $|R' - R_0|$, eliminating at most $4$ ordered pairs $(p_1, p_2)$.
 \end{itemize}
 Hence at most $4|\mathcal{P}_2| + 4|\mathcal{I}|$ pairs in $\mathcal{P}_2^2$ are eliminated.
-Since $|\mathcal{P}_2| = o(|\mathcal{P}_2|^2)$ and $9 S_2^2 / (\ln n)^2 > (4 + \delta) n / ((1 - \gamma) c_L n^{1/3}(\ln n)^{2/3}) \ge (4 + \delta) |\mathcal{I}|$ for large $n$, there exists $(p_1, p_2) \in \mathcal{P}_2^2$ such that no $(L', R') \in \mathcal{I}$ satisfies both $L' \equiv L_0 \pmod{p_1}$ and $R' \equiv R_0 \pmod{p_2}$.
+We have $|\mathcal{P}_2| = o(|\mathcal{P}_2|^2)$ and $|\mathcal{I}| \le (1 + o(1))\, n / ((1 - \gamma) c_L n^{1/3}(\ln n)^{2/3})$, and because $\varepsilon > 0$ the quantity $9 S_2^2 / (\ln n)^2$ exceeds $4n / ((1 - \gamma) c_L n^{1/3}(\ln n)^{2/3})$ by a constant factor greater than~$1$. Hence, for large $n$, there exists $(p_1, p_2) \in \mathcal{P}_2^2$ such that no $(L', R') \in \mathcal{I}$ satisfies both $L' \equiv L_0 \pmod{p_1}$ and $R' \equiv R_0 \pmod{p_2}$.
 
 Now construct a $(p_1 + L + p + p_2)$-state NFA $M(p_1, p_2)$ with four regions:
 \begin{enumerate}[leftmargin=2em,itemsep=1pt]
@@ -345,6 +347,8 @@ p_1 + L + p + p_2 \;\le\; 2 S_2 + (1 + \gamma) L \;=\; \left((1 + \gamma) c_L + 
 For $\gamma = \frac{7}{25}$ and $c_L = \frac{5}{6}$, we have $(1 + \gamma)c_L + \frac{4}{3\sqrt{(1-\gamma)c_L}} \approx 2.7880 < 2.79$.
 Taking $\varepsilon > 0$ sufficiently small completes the proof.
 \end{proof}
+
+The constant $2.79$ is purely asymptotic: the estimate $\ln S_i = (\frac{1}{3} + o(1))\ln n$ has relative error of order $\ln\ln n / \ln n$, so the $o(1)$ term decays slowly.
 
 \section{Exponential Directional Asymmetry: $A(q) = 2^{\Theta(q)}$}
 \label{sec:Aq}
@@ -459,27 +463,30 @@ The first is a self-contained finite-semigroup kernel lemma.
 \label{lem:min-ideal}
 Let $S \subseteq B_N$ be a finite nonempty subsemigroup.
 \begin{enumerate}[leftmargin=2em,itemsep=1pt,label=(\alph*)]
-\item There exists $w \in S$ such that $wS$ is a minimal right ideal of $S$ and $Sw$ is a minimal left ideal of $S$.
-\item For any $w \in S$ such that $wS$ is a minimal right ideal and $Sw$ is a minimal left ideal of $S$, the subset $G = wSw$ is a finite group (under Boolean matrix multiplication) containing $w$, with an idempotent identity element $e \in G$.
-\item Moreover, if $w' = awb$ for any $a, b \in S \cup \{I_N\}$, then $w'S$ is a minimal right ideal and $Sw'$ is a minimal left ideal of $S$.
+\item There exists $w \in S$ such that $w \in wS$, $wS$ is a minimal right ideal of $S$, and $Sw$ is a minimal left ideal of $S$.
+\item For any $w \in S$ with the three properties in~(a), the subset $G = wSw$ is a finite group (under Boolean matrix multiplication) containing $w$, with an idempotent identity element $e \in G$.
+\item If $w$ has the three properties in~(a) and $w' = awb$ with $a, b \in S \cup \{I_N\}$, then $w'$ also has these three properties.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
 (a) Choose $u \in S$ minimizing $|uS|$ and $v \in S$ minimizing $|Sv|$, and set $w = uv \in S$.
-Then $wS = uvS \subseteq uS$ is a nonempty right ideal; by minimality of $|uS|$, $wS = uS$ is a minimal right ideal. Symmetrically, $Sw = Sv$ is a minimal left ideal.
+Then $wS = uvS \subseteq uS$ is a nonempty right ideal; by minimality of $|uS|$, $wS = uS$ is a minimal right ideal. Symmetrically, $Sw = Sv$ is a minimal left ideal. Finally, $w = uv \in uS = wS$.
 
 (b) Clearly $G = wSw$ is a nonempty subsemigroup of $S$.
 For any $x = w s_1 w \in G$ and $y = w s_2 w \in G$, the right ideal $w s_1 w w S \subseteq wS$ equals $wS$ by minimality, so $w s_1 w w s' = w s_2$ for some $s' \in S$; multiplying on the right by $w$ gives $x (w s' w) = y$.
 Symmetrically, $G x = G$.
 A finite nonempty semigroup $G$ satisfying $xG = Gx = G$ for all $x \in G$ is a finite group: fixing $a_0 \in G$, pick $e \in G$ with $a_0 e = a_0$; for any $b \in G$, writing $b = c a_0$ gives $b e = c a_0 e = b$, so $e$ is a right identity, and symmetrically a left identity $e'$ exists with $e' = e' e = e$; inverses then follow from $gG = Gg = G$.
-Finally, $e \in wS$ gives $eS = wS$, so $w = er$ for some $r \in S$, whence $ew = e^2 r = er = w$; writing $e = w s_e w$ yields $w = ew = w(s_e w)w \in G$.
+Finally, $e \in wS$ gives $eS = wS$ by minimality, and $w \in wS$ by hypothesis, so $w = er$ for some $r \in S$, whence $ew = e^2 r = er = w$; writing $e = w s_e w$ yields $w = ew = w(s_e w)w \in G$.
 
 (c) Since $wS$ is a minimal right ideal and $wbS \subseteq wS$ is a nonempty right ideal, $wbS = wS$.
 Thus $w'S = a(wS)$.
 If $R' \subseteq a(wS)$ is any nonempty right ideal of $S$, then $T = \{r \in wS : ar \in R'\}$ is a nonempty right ideal contained in $wS$, so $T = wS$ by minimality and hence $R' = a(wS)$.
 Symmetrically, $Sw'$ is a minimal left ideal.
+Finally, $wb \in wS$ (by definition if $b \in S$, and by hypothesis if $b = I_N$), so $w' = a(wb) \in a(wS) = w'S$.
 \end{proof}
+
+The condition $w \in wS$ cannot be dropped in~(b): if $S = \{a, 0\}$ with $a \neq 0$ and $a^2 = 0$, then $aS = Sa = \{0\}$ are minimal ideals, but $aSa = \{0\}$ does not contain $a$.
 
 Now let $e \in B_N$ be an idempotent ($e^2 = e$), and let $V = \{v \in \{0,1\}^N : v e = v\}$ be its rowspace (viewed as a finite join-semilattice under componentwise $\le$ and join $\vee$).
 Let $J(V)$ denote the set of nonzero join-irreducible elements of $V$ (vectors $v \in V \setminus \{0\}$ such that $v = a \vee b$ with $a, b \in V$ implies $v = a$ or $v = b$).
@@ -588,7 +595,7 @@ R_z \;=\; \{@ h : h \in U_k,\; |h| = |z|\}.
 \]
 Notice $R_z$ is nonempty since $h_0 := 1^{|z|} \in U_k$ (as $|z| \ge 4k > k$).
 For each $M \in \mathcal{M}_N$, let $S_M = \{\mu_M(c) : c \in R_z^+\} \subseteq B_N$ be the finite nonempty subsemigroup generated by $R_z$.
-By Lemma~\ref{lem:min-ideal}(a), pick for each $M \in \mathcal{M}_N$ a word $w_M \in R_z^+$ such that $\mu_M(w_M) S_M$ is a minimal right ideal and $S_M \mu_M(w_M)$ is a minimal left ideal of $S_M$.
+By Lemma~\ref{lem:min-ideal}(a), pick for each $M \in \mathcal{M}_N$ a word $w_M \in R_z^+$ such that $\mu_M(w_M) \in \mu_M(w_M) S_M$, $\mu_M(w_M) S_M$ is a minimal right ideal, and $S_M \mu_M(w_M)$ is a minimal left ideal of $S_M$.
 Form the concatenation $w = \prod_{M \in \mathcal{M}_N} w_M \in R_z^+$.
 By Lemma~\ref{lem:min-ideal}(b)--(c), for \emph{every} $M \in \mathcal{M}_N$ simultaneously, $G_M := \mu_M(w) S_M \mu_M(w)$ is a finite group in $B_N$ containing $\mu_M(w)$ with an idempotent identity $e_M \in G_M$.
 
@@ -621,7 +628,7 @@ By the homomorphism lower bound (Section~\ref{sec:prelim}), $\nsep(Y, X) \ge \ns
 
 In Nicol's reversal construction~\cite[Section~5]{Nicol2026}, the words $x_N, y_N$ satisfy $\sep(x_N, y_N) > N$ and $\sep(x_N^R, y_N^R) = O(\log N)$ at length $N^{c_0 N}$, yielding $H(L) = \Omega(\log L / (\log\log L)^2)$.
 Three steps contribute to the $N^{O(N)}$ length: Lemma~9 (universal replacement word $z \in G_k$ of length $N^{O(N)}$), Lemma~10 (common rank-minimizing suffix $w$ of length $N^{O(N)}$), and Lemma~11 (raising $g$ and $b$ to the power $N!$).
-We record that the first and third bottlenecks can be reduced exponentially, isolating Lemma~10 as the sole remaining obstacle to a $2^{O(N)}$ length threshold.
+We record that the first length can be reduced exponentially, from $N^{O(N)}$ to $O(N \log^3 N)$, and that the exponent $N! = N^{(1+o(1))N}$ in the third step can be replaced by $\lcm(1, \dots, N) = e^{(1+o(1))N}$. This isolates Lemma~10 as the sole remaining obstacle to a $2^{O(N)}$ length threshold.
 
 \begin{proposition}[Short Universal Replacement Word for DFAs]
 \label{prop:nicol-z}
@@ -658,8 +665,8 @@ Reducing $L$ further to $2^{O(N)}$ (which would improve $H(L)$ to the subset-con
 \section{Formal Verification in Lean~4 and Computational Audit}
 \label{sec:lean}
 
-To verify all combinatorial, automaton, and Boolean-matrix arguments mechanically, we developed a self-contained Lean~4 formalization (Lean~4.8.0, zero external dependencies, 2{,}758 lines, zero \texttt{sorry}) accompanied by executable Python verification scripts.
-Table~\ref{tab:lean} summarizes the exact scope of what is machine-checked in Lean~4 versus proved analytically in prose.
+To check the main combinatorial, automaton, and Boolean-matrix lemmas mechanically, we developed a self-contained Lean~4 formalization (Lean~4.8.0, zero external dependencies, 2{,}758 lines, zero \texttt{sorry}) accompanied by Python test scripts.
+Table~\ref{tab:lean} summarizes what is machine-checked in Lean~4.
 
 \begin{table}[h]
 \centering
@@ -678,7 +685,7 @@ Lean~4 Module & Machine-Checked Theorems & Lines \\
   \texttt{idempotent\_marker\_coord}, \texttt{marker\_equiv} (Lemma~\ref{lem:marker}), poset-rank invariance, \texttt{pair\_domination\_lemma} (Lemma~\ref{lem:pair-dom}) & 1{,}089 \\
 \addlinespace[2pt]
 \texttt{Theorem2\_MinimalIdeal.lean} &
-  \texttt{minimal\_ideal\_group} (Lemma~\ref{lem:min-ideal}), \texttt{group\_pow\_eq\_e} (Lemma~\ref{lem:group-exp}), \texttt{lkNFA\_block\_accept} and \texttt{lkNFA\_block\_sound} (Lemma~\ref{lem:Lk-nfa}(a)) & 664 \\
+  \texttt{minimal\_ideal\_group} (existence of $w$ and $G = wSw \ni w$ in Lemma~\ref{lem:min-ideal}(a)--(b)), \texttt{group\_pow\_eq\_e} (Lemma~\ref{lem:group-exp}), \texttt{lkNFA\_block\_accept} and \texttt{lkNFA\_block\_sound} (single-block case of Lemma~\ref{lem:Lk-nfa}(a)) & 664 \\
 \bottomrule
 \end{tabular}
 \caption{Summary of the pure Lean~4.8.0 formalization (2{,}758 lines total, zero \texttt{sorry}, depending only on standard Lean core axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).}
@@ -686,11 +693,14 @@ Lean~4 Module & Machine-Checked Theorems & Lines \\
 \end{table}
 
 \paragraph{Scope and limitations of formalization.}
-The Lean~4 library certifies the algebraic, automaton, and periodicity engines underlying Theorems~\ref{thm:sparse}, \ref{thm:nsep-main}, and~\ref{thm:Aq}: Lemmas~\ref{lem:domination}, \ref{lem:crt-nfa}, \ref{lem:noper-sep}, and~\ref{lem:runs-sep}, Corollary~\ref{cor:sqrt}, Lemma~\ref{lem:Lk-nfa}(a), and Lemmas~\ref{lem:min-ideal}--\ref{lem:pair-dom}.
-The analytic prime-counting estimates in Theorems~\ref{thm:sparse} and~\ref{thm:nsep-main} (Prime Number Theorem and Chebyshev bounds), the explicit finite assembly of Subcases~2a--2d, the $2$-bit binary decoder of Lemma~\ref{lem:Lk-nfa}(b), the pigeonhole assembly of Lemma~\ref{lem:pair-replace}, and the probabilistic union bound of Proposition~\ref{prop:nicol-z} are proved in prose and independently verified in Python:
+The Lean~4 library certifies Lemmas~\ref{lem:domination}, \ref{lem:crt-nfa}, \ref{lem:noper-sep}, and~\ref{lem:runs-sep}, Corollary~\ref{cor:sqrt}, and Lemmas~\ref{lem:marker}--\ref{lem:pair-dom}.
+Two further lemmas are certified in part. For Lemma~\ref{lem:min-ideal}, Lean proves that some $w \in S$ exists for which $wSw$ is a group containing $w$, but not the statement of~(b) for every such $w$, nor~(c). For Lemma~\ref{lem:Lk-nfa}(a), it proves that a single $@$-free block leads from $q_0$ to $q_{\mathrm{ok}}$ if and only if it lies in $U_k$.
+The following are proved in prose only: the prime-counting estimates in Theorems~\ref{thm:sparse} and~\ref{thm:nsep-main}, the automata and case analysis of Cases~0--2 of Theorem~\ref{thm:nsep-main} beyond the lemmas above, the binary automaton of Lemma~\ref{lem:Lk-nfa}(b), Lemma~\ref{lem:pair-replace}, Lemma~\ref{lem:min-ideal}(b)--(c) in full generality, the final assembly of Theorem~\ref{thm:Aq} (including the choice of one word $w$ for all $M \in \mathcal{M}_N$), and Section~\ref{sec:nicol}.
+
+As a supplement to the proofs, Python scripts test the explicit constructions on finite instances:
 \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
-\item The complete NFA separator of Theorem~\ref{thm:nsep-main} (all subcases 0, 1, 2a--2d) was executed and verified exhaustively on all $5{,}332$ ordered pairs of lengths $2 \le n \le 6$, on $997$ sampled pairs for $n \in \{7, 8\}$, on adversarial multi-run periodic boundary instances (including exact run length $L$ and shared left endpoint with matching end phase), and on large words up to $n = 50{,}000$.
-\item Lemma~\ref{lem:pair-replace} was exhaustively constructed and verified over all $256$ transition tables of $2$-state binary NFAs (all $1{,}306$ valid entry pairs), Lemma~\ref{lem:marker} was checked on $2{,}000$ random idempotents in $B_2, \dots, B_6$, Lemma~\ref{lem:pair-dom} was exhaustively verified over all maximal cliques of crowns and bipartite posets up to $N = 6$ (plus $3{,}266$ random pair-dominated matrices), and both the $(k+3)$-state and $(2k+6)$-state NFAs of Lemma~\ref{lem:Lk-nfa} were checked on $2{,}000$ random words.
+\item The separators of Theorem~\ref{thm:nsep-main} were tested with a simplified parameter choice (window length $2N$ and period cutoff $N$ in place of $L$ and $d$), so these runs check the constructions and not the constant $2.79$. With $N = 2$ they were run on all $5{,}332$ ordered pairs of distinct words of equal length $2 \le n \le 6$, of which $5{,}108$ fall in Case~0 and $224$ in Cases~1 and~2, and on $997$ sampled pairs with $n \in \{7, 8\}$. They were also run on structured periodic instances with $n \le 300$ covering all subcases (including a run of exactly the minimum length, and a competing run in $y$ with the same left endpoint and end phase), and on one random pair with $n = 50{,}000$.
+\item The construction of Lemma~\ref{lem:pair-replace} was carried out for all $256$ transition tables of $2$-state binary NFAs and checked on all $1{,}306$ pairs of $1$-entries. Lemma~\ref{lem:marker}(a)--(b) was checked on $2{,}000$ random idempotents in $B_2, \dots, B_6$, and the $(k+3)$-state and $(2k+6)$-state NFAs of Lemma~\ref{lem:Lk-nfa} were checked on $2{,}000$ random words.
 \end{itemize}
 
 \section{Conclusion and Open Questions}
@@ -742,7 +752,7 @@ LMS Keynote Address in Discrete Mathematics, BCTCS 2014; updated problem status 
 \bibitem{Xu2026}
 C.~Xu,
 An elementary proof of the $\widetilde{O}(n^{1/3})$ bound for separating words,
-arXiv preprint arXiv:2609.08191 [math.CO], September 2026.
+arXiv preprint arXiv:2609.08191 [cs.FL], September 2026.
 
 \end{thebibliography}
 
